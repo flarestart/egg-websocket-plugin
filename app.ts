@@ -198,7 +198,7 @@ export class EggWsServer {
   private _router = new Router();
   private _middlewares: any[];
   private _routerUsed = false;
-  public clients = new Set();
+  public clients = new Set<Context>();
 
   constructor(config: EggAppConfig['websocket'], app: Application) {
     this.server = new WebSocket.Server({
@@ -336,6 +336,15 @@ export class EggWsServer {
 
   sendJsonTo(room: string, data: any) {
     return this.adapter?.publish(room, JSON.stringify(data));
+  }
+  closeClient(ctx: Context) {
+    if (!ctx.websocket) {
+      return;
+    }
+    this.clients.delete(ctx);
+    if (ctx.websocket.readyState !== ctx.websocket.CLOSED) {
+      ctx.websocket.close(1000);
+    }
   }
 
   private notFound(socket: Socket) {
